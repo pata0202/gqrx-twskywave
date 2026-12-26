@@ -28,4 +28,6 @@ add_source_files(SRCS_LIST
 	rx_noise_blanker_cc.h
 	rx_nr_ff.cpp
 	rx_nr_ff.h
+	udp_audio_sink.cpp
+	udp_audio_sink.h
 )

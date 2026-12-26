@@ -946,6 +946,48 @@ receiver::status receiver::set_af_gain(float gain_db)
     return STATUS_OK;
 }
 
+/**
+ * @brief Start sending audio over UDP.
+ * @param host Destination host.
+ * @param port Destination port.
+ *
+ * Tapped before the audio gain, like the WAV recorder, so the listening
+ * volume does not affect it.
+ */
+receiver::status receiver::start_udp_audio(const std::string &host, int port)
+{
+    if (udp_snk)
+        return STATUS_ERROR;
+
+    try
+    {
+        udp_snk = make_udp_audio_sink(host, port, WAV_FILE_GAIN);
+    }
+    catch (std::runtime_error &e)
+    {
+        std::cout << "Error starting UDP audio: " << e.what() << std::endl;
+        return STATUS_ERROR;
+    }
+
+    if (d_demod != RX_DEMOD_OFF)
+    {
+        tb->lock();
+        tb->connect(rx, 0, udp_snk, 0);
+        tb->unlock();
+    }
+
+    std::cout << "Sending audio to UDP " << host << ":" << port << std::endl;
+
+    return STATUS_OK;
+}
+
+/** Mute UDP audio. While muted no packets are sent. */
+void receiver::set_udp_audio_muted(bool muted)
+{
+    if (udp_snk)
+        udp_snk->set_muted(muted);
+}
+
 
 /**
  * @brief Start WAV file recorder.
@@ -1143,6 +1185,8 @@ void receiver::connect_all(rx_chain type)
         tb->connect(rx, 1, audio_gain1, 0);
         tb->connect(audio_gain0, 0, audio_snk, 0);
         tb->connect(audio_gain1, 0, audio_snk, 1);
+        if (udp_snk)
+            tb->connect(rx, 0, udp_snk, 0);
     }
     else
     {

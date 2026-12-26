@@ -79,3 +79,8 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${INSTALL_DEFAULT_BINDIR})
 add_executable(rx_nr_ff_test dsp/rx_nr_ff_test.cpp dsp/rx_nr_ff.cpp)
 target_link_libraries(rx_nr_ff_test gnuradio::gnuradio-runtime gnuradio::gnuradio-fft)
 add_test(NAME rx_nr_ff COMMAND rx_nr_ff_test)
+
+# Self-check for the UDP audio output
+add_executable(udp_audio_sink_test dsp/udp_audio_sink_test.cpp dsp/udp_audio_sink.cpp)
+target_link_libraries(udp_audio_sink_test gnuradio::gnuradio-runtime)
+add_test(NAME udp_audio_sink COMMAND udp_audio_sink_test)

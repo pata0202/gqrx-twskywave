@@ -40,6 +40,7 @@
 #include "dsp/rx_agc_xx.h"
 #include "dsp/rx_demod_fm.h"
 #include "dsp/rx_demod_am.h"
+#include "dsp/udp_audio_sink.h"
 #include "receivers/receiver_base.h"
 
 #ifdef WITH_PULSEAUDIO
@@ -185,6 +186,10 @@ public:
 
     /* Audio parameters */
     status      set_af_gain(float gain_db);
+
+    /* UDP audio output */
+    status      start_udp_audio(const std::string &host, int port);
+    void        set_udp_audio_muted(bool muted);
     status      start_audio_recording(const std::string filename);
     status      stop_audio_recording();
 
@@ -242,6 +247,8 @@ private:
     gr::blocks::file_sink::sptr         iq_sink;     /*!< I/Q file sink. */
 
     gr::blocks::wavfile_sink::sptr      wav_sink;   /*!< WAV file sink for recording. */
+
+    udp_audio_sink_sptr       udp_snk;    /*!< UDP audio output, null when not enabled. */
 
 #ifdef WITH_PULSEAUDIO
     pa_sink_sptr              audio_snk;  /*!< Pulse audio sink. */

@@ -21,6 +21,7 @@ gqrx-twskywave
 - **雜訊抑制器**：去除短暫的脈衝雜訊（喀喀聲、啪啪聲），分 NB1、NB2 兩種。
 - **靜音門檻、AGC、濾波頻寬**：可用設定檔設定，靜音門檻和頻寬也能在執行中調整。
 - **錄音**：音訊存成 WAV，原始 I/Q 存成 Raw 或 SigMF 格式。
+- **UDP 音訊輸出**：把解調後的聲音送給其他程式，例如語音辨識。詳見下方〈UDP 音訊輸出〉。
 - **遠端控制**：TCP port 7356，任何程式語言幾行就能接上；gpredict 等支援 hamlib
   的軟體也能直接使用。
 
@@ -29,7 +30,7 @@ gqrx-twskywave
 | 拿掉的 | 原因 |
 |---|---|
 | Qt 圖形介面、頻譜和瀑布圖 | 改成無介面、遠端控制 |
-| UDP 音訊串流、WAV 回放、AFSK1200 解碼 | 只在圖形介面裡用得到 |
+| WAV 回放、AFSK1200 解碼 | 只在圖形介面裡用得到 |
 | 廣播 FM（WFM、立體聲）與 RDS | 航空頻段用不到 |
 | 圖示、桌面捷徑、AppImage 和 macOS 打包腳本 | 同上 |
 
@@ -68,7 +69,7 @@ cmake ..
 make -j$(nproc)
 ```
 
-執行檔在 `build/src/gqrx`。`ctest` 會跑降噪區塊的自我檢查。
+執行檔在 `build/src/gqrx`。`ctest` 會跑降噪與 UDP 音訊輸出的自我檢查。
 
 建議先執行一次 `volk_profile`，它會針對你的 CPU 啟用最佳化，效能通常會明顯提升。
 
@@ -128,6 +129,7 @@ allowed_hosts=127.0.0.1
 | `receiver/agc_off`、`agc_threshold`、`agc_decay` | AGC 設定 |
 | `audio/gain` | 音量，單位是 0.1 dB（`-60` = -6 dB） |
 | `audio/rec_dir` | 錄音存放資料夾 |
+| `audio/udp_on`、`udp_host`、`udp_port` | UDP 音訊輸出（預設關閉、`127.0.0.1`、7355） |
 | `baseband/rec_dir`、`rec_format` | I/Q 錄製資料夾、格式（`Raw` 或 `SigMF`） |
 | `remote_control/enabled`、`port`、`allowed_hosts` | 遠端控制（預設開啟、7356、只允許本機） |
 
@@ -206,6 +208,21 @@ print(rc("l STRENGTH"))   # 讀訊號強度（dBFS）
 **不擅長的情況**：打雷前天線電暈放電造成的密集噪音，降噪和雜訊抑制器都只能減輕。
 持續超過 1.5 秒完全不停頓的穩定音（例如測試音）會被當成噪音壓低，一般對話不會有
 這個問題。
+
+
+UDP 音訊輸出
+------------
+
+在設定檔的 `[audio]` 加上 `udp_on=true`，解調後的聲音就會同時送到
+`udp_host:udp_port`。搭配
+[twskywave-audio-transcripe](https://github.com/pata0202/twskywave-audio-transcripe)
+可以把 ATC 通話即時轉成文字。
+
+- 格式是沒有檔頭的 16-bit little endian 單聲道 PCM，48 kHz，與原版 Gqrx 相同。
+- 從音量控制之前取出，調整 `L AF` 不影響送出的音量。
+- 靜音門檻關閉時送出無聲的資料；`U MUTE 1` 時送出一個空封包後就停止，
+  接收端可以藉此分辨「對話停頓」和「掃描器正在換頻道」。
+- 沒有程式在接收也不影響收聽。
 
 
 除錯
