@@ -104,6 +104,7 @@ public slots:
     void setNbThreshold(int nbid, float threshold);
     void setNrStatus(bool enabled);
     void setNrLevel(float level_db);
+    void setStreamStatus(bool enabled);
 
 signals:
     void newFrequency(qint64 freq);
@@ -124,6 +125,7 @@ signals:
     void newNbThreshold(int nbid, float threshold);
     void newNrStatus(bool enabled);
     void newNrLevel(float level_db);
+    void newStreamStatus(bool enabled);
 
 private slots:
     void acceptConnection();
@@ -157,6 +159,7 @@ private:
     bool        nb_status[2];      /*!< Noise blanker NB1/NB2 enabled */
     float       nb_threshold[2];   /*!< Noise blanker NB1/NB2 threshold */
     bool        nr_status;         /*!< Audio noise reduction enabled */
+    bool        stream_status;     /*!< Audio stream server running */
     float       nr_level;          /*!< Audio noise reduction max attenuation in dB */
 
     void        setNewRemoteFreq(qint64 freq);

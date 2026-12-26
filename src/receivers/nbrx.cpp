@@ -46,6 +46,7 @@ nbrx::nbrx(float quad_rate, float audio_rate)
     filter = make_rx_filter((double)PREF_QUAD_RATE, -5000.0, 5000.0, 1000.0);
     agc = make_rx_agc_cc((double)PREF_QUAD_RATE, true, -100, 0, 0, 500, false);
     sql = gr::analog::simple_squelch_cc::make(-150.0, 0.001);
+    sql_tagger = make_squelch_tagger_cc();
     meter = make_rx_meter_c((double)PREF_QUAD_RATE);
     demod_raw = gr::blocks::complex_to_float::make(1);
     demod_ssb = gr::blocks::complex_to_real::make(1);
@@ -76,7 +77,8 @@ nbrx::nbrx(float quad_rate, float audio_rate)
     connect(nb, 0, filter, 0);
     connect(filter, 0, meter, 0);
     connect(filter, 0, sql, 0);
-    connect(sql, 0, agc, 0);
+    connect(sql, 0, sql_tagger, 0);
+    connect(sql_tagger, 0, agc, 0);
     connect(agc, 0, demod, 0);
 
     connect(demod, 0, nr, 0);

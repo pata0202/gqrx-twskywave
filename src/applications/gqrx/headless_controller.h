@@ -35,6 +35,7 @@
 #include <QTimer>
 #include <QSettings>
 
+#include "audio_stream_server.h"
 #include "receiver.h"
 #include "remote_control.h"
 
@@ -71,6 +72,7 @@ private slots:
     void onNewNbThreshold(int nbid, float threshold);
     void onNewNrStatus(bool enabled);
     void onNewNrLevel(float level_db);
+    void onNewStreamStatus(bool enabled);
 
     /* timers */
     void meterTimeout();
@@ -78,6 +80,7 @@ private slots:
 private:
     void selectDemod(int mode_idx);
     void setNewFrequency(qint64 abs_freq);
+    void updateStreamTuning();
     void updateGainStages(bool read_from_device);
     void startDsp();
     void stopDsp();
@@ -85,6 +88,7 @@ private:
 private:
     receiver        *rx;
     RemoteControl    *remote;
+    AudioStreamServer *stream;
     QSettings        *m_settings;
 
     QTimer  *meter_timer;

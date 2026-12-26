@@ -60,6 +60,7 @@ HeadlessController::HeadlessController(QObject *parent) :
     QObject(parent),
     rx(nullptr),
     remote(nullptr),
+    stream(nullptr),
     m_settings(nullptr),
     meter_timer(nullptr),
     d_lnb_lo(0),
@@ -99,6 +100,7 @@ HeadlessController::HeadlessController(QObject *parent) :
     rx->set_rf_freq(144500000.0);
 
     remote = new RemoteControl();
+    stream = new AudioStreamServer(rx->get_audio_tap());
 
     meter_timer = new QTimer(this);
     connect(meter_timer, &QTimer::timeout, this, &HeadlessController::meterTimeout);
@@ -121,11 +123,13 @@ HeadlessController::HeadlessController(QObject *parent) :
     connect(remote, &RemoteControl::newNbThreshold, this, &HeadlessController::onNewNbThreshold);
     connect(remote, &RemoteControl::newNrStatus, this, &HeadlessController::onNewNrStatus);
     connect(remote, &RemoteControl::newNrLevel, this, &HeadlessController::onNewNrLevel);
+    connect(remote, &RemoteControl::newStreamStatus, this, &HeadlessController::onNewStreamStatus);
 }
 
 HeadlessController::~HeadlessController()
 {
     stopDsp();
+    delete stream;
     delete remote;
     delete rx;
     delete m_settings;
@@ -370,6 +374,10 @@ bool HeadlessController::loadConfig(const QString &cfgfile)
     if (m_settings->value("remote_control/enabled", true).toBool())
         remote->start_server();
 
+    stream->readSettings(m_settings);
+    if (m_settings->value("audio_stream/enabled", false).toBool())
+        onNewStreamStatus(true);
+
     startDsp();
 
     return conf_ok;
@@ -485,6 +493,7 @@ void HeadlessController::selectDemod(int mode_idx)
 
     d_have_audio = (mode_idx != RxMode::MODE_OFF);
     d_mode = mode_idx;
+    updateStreamTuning();
 }
 
 void HeadlessController::setNewFrequency(qint64 abs_freq)
@@ -502,6 +511,12 @@ void HeadlessController::setNewFrequency(qint64 abs_freq)
     // this call matters for changes that originate locally (config load,
     // LNB LO changes).
     remote->setNewFrequency(abs_freq);
+    updateStreamTuning();
+}
+
+void HeadlessController::updateStreamTuning()
+{
+    stream->setTuning(d_current_freq, RxMode::GetStringForModulationIndex(d_mode));
 }
 
 void HeadlessController::onNewFrequency(qint64 freq)
@@ -513,6 +528,7 @@ void HeadlessController::onNewFilterOffset(qint64 offset)
 {
     rx->set_filter_offset((double)offset);
     d_current_freq = d_hw_freq + d_lnb_lo + offset;
+    updateStreamTuning();
 }
 
 void HeadlessController::onNewLnbLo(double freq_mhz)
@@ -581,6 +597,12 @@ void HeadlessController::onNewNrLevel(float level_db)
 {
     d_nr_level = level_db;
     rx->set_nr_level(level_db);
+}
+
+void HeadlessController::onNewStreamStatus(bool enabled)
+{
+    stream->setEnabled(enabled);
+    remote->setStreamStatus(stream->isEnabled());
 }
 
 void HeadlessController::onNewAudioGain(float gain)
@@ -726,6 +748,8 @@ void HeadlessController::stopDsp()
         meter_timer->stop();
     if (rx)
         rx->stop();
+    if (stream)
+        stream->endTransmission();
     if (remote)
         remote->setReceiverStatus(false);
 }

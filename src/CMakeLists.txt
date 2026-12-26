@@ -79,3 +79,8 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${INSTALL_DEFAULT_BINDIR})
 add_executable(rx_nr_ff_test dsp/rx_nr_ff_test.cpp dsp/rx_nr_ff.cpp)
 target_link_libraries(rx_nr_ff_test gnuradio::gnuradio-runtime gnuradio::gnuradio-fft)
 add_test(NAME rx_nr_ff COMMAND rx_nr_ff_test)
+
+# Self-check for the audio stream blocks
+add_executable(audio_tap_f_test dsp/audio_tap_f_test.cpp dsp/audio_tap_f.cpp dsp/squelch_tagger_cc.cpp)
+target_link_libraries(audio_tap_f_test gnuradio::gnuradio-runtime gnuradio::gnuradio-blocks gnuradio::gnuradio-filter)
+add_test(NAME audio_tap_f COMMAND audio_tap_f_test)

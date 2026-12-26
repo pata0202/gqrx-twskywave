@@ -67,6 +67,12 @@ Supported commands:
     Not applied to raw I/Q or while the demodulator is off.  Initial values
     come from
     receiver/nr_on and nr_level in the config file.
+ u STREAM
+    Get audio stream server status
+ U STREAM <status>
+    Start or stop the audio stream server (see audio-stream.md).  Fails if
+    the port can not be opened.  The initial value comes from
+    audio_stream/enabled in the config file.
  q|Q
     Close connection
  AOS

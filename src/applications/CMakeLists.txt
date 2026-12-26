@@ -1,6 +1,8 @@
 #######################################################################################################################
 # Add the source files to SRCS_LIST
 add_source_files(SRCS_LIST
+	gqrx/audio_stream_server.cpp
+	gqrx/audio_stream_server.h
 	gqrx/gqrx.h
 	gqrx/main.cpp
 	gqrx/headless_controller.cpp

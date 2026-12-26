@@ -6,6 +6,8 @@ add_source_files(SRCS_LIST
 	filter/fir_decim_coef.h
 	agc_impl.cpp
 	agc_impl.h
+	audio_tap_f.cpp
+	audio_tap_f.h
 	correct_iq_cc.cpp
 	correct_iq_cc.h
 	downconverter.cpp
@@ -28,4 +30,6 @@ add_source_files(SRCS_LIST
 	rx_noise_blanker_cc.h
 	rx_nr_ff.cpp
 	rx_nr_ff.h
+	squelch_tagger_cc.cpp
+	squelch_tagger_cc.h
 )

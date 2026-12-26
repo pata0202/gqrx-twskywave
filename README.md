@@ -21,6 +21,8 @@ gqrx-twskywave
 - **雜訊抑制器**：去除短暫的脈衝雜訊（喀喀聲、啪啪聲），分 NB1、NB2 兩種。
 - **靜音門檻、AGC、濾波頻寬**：可用設定檔設定，靜音門檻和頻寬也能在執行中調整。
 - **錄音**：音訊存成 WAV，原始 I/Q 存成 Raw 或 SigMF 格式。
+- **音訊串流**：TCP port 7357，把每段通話的聲音連同開始、結束、頻率即時送給其他程式
+  （例如語音辨識）。預設關閉，詳見下方〈音訊串流〉。
 - **遠端控制**：TCP port 7356，任何程式語言幾行就能接上；gpredict 等支援 hamlib
   的軟體也能直接使用。
 
@@ -37,6 +39,7 @@ gqrx-twskywave
 |---|---|
 | 無介面控制器（`headless_controller`） | 直接讀設定檔、把遠端指令接到接收機 |
 | 頻譜降噪（`rx_nr_ff`） | 原版沒有 |
+| 分段的音訊串流（`audio_stream_server`） | 原版的 UDP 串流沒有通話起訖資訊 |
 | 雜訊抑制器的遠端與設定檔控制 | 原版只能在圖形介面開關 |
 
 
@@ -68,7 +71,7 @@ cmake ..
 make -j$(nproc)
 ```
 
-執行檔在 `build/src/gqrx`。`ctest` 會跑降噪區塊的自我檢查。
+執行檔在 `build/src/gqrx`。`ctest` 會跑降噪和音訊串流區塊的自我檢查。
 
 建議先執行一次 `volk_profile`，它會針對你的 CPU 啟用最佳化，效能通常會明顯提升。
 
@@ -129,6 +132,7 @@ allowed_hosts=127.0.0.1
 | `audio/gain` | 音量，單位是 0.1 dB（`-60` = -6 dB） |
 | `audio/rec_dir` | 錄音存放資料夾 |
 | `baseband/rec_dir`、`rec_format` | I/Q 錄製資料夾、格式（`Raw` 或 `SigMF`） |
+| `audio_stream/enabled`、`port`、`allowed_hosts`、`hang_ms` | 音訊串流（預設關閉、7357、只允許本機、500 毫秒） |
 | `remote_control/enabled`、`port`、`allowed_hosts` | 遠端控制（預設開啟、7356、只允許本機） |
 
 射頻增益建議啟動後用遠端指令設定，例如 `L LNA_GAIN 30`，或用 `l ?` 查詢裝置有哪些增益可調。
@@ -182,9 +186,21 @@ print(rc("l STRENGTH"))   # 讀訊號強度（dBFS）
 | `U RECORD 0/1` | 錄音 |
 | `U IQRECORD 0/1` | I/Q 錄製 |
 | `U MUTE 0/1` | 靜音 |
+| `U STREAM 0/1` | 關閉 / 開啟音訊串流 |
 | `U DSP 0/1` | 停止 / 啟動接收 |
 
 完整指令列表見 [resources/remote-control.txt](resources/remote-control.txt)。
+
+
+音訊串流
+--------
+
+在設定檔的 `[audio_stream]` 設定 `enabled=true`，或送出 `U STREAM 1`，其他程式就能
+連到 TCP port 7357 接收每段通話（16 kHz、單聲道、16 位元）。靜噪打開時開始、關閉後
+結束，所以要先設好靜噪門檻。喇叭音量和靜音不影響串流。
+
+語音辨識由獨立的程式負責，本專案只提供聲音。完整協定見
+[resources/audio-stream.md](resources/audio-stream.md)。
 
 
 降噪

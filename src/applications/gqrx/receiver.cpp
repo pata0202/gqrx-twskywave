@@ -26,6 +26,7 @@
 #include <sstream>
 #include <QDebug>
 
+#include <gnuradio/filter/firdes.h>
 #include <gnuradio/prefs.h>
 #include <gnuradio/top_block.h>
 #include <osmosdr/source.h>
@@ -47,6 +48,7 @@
 #define DEFAULT_AUDIO_GAIN -6.0
 #define WAV_FILE_GAIN 0.5
 #define TARGET_QUAD_RATE 1e6
+#define AUDIO_TAP_DECIM 3   /* 48 kHz -> 16 kHz */
 
 /**
  * @brief Public constructor.
@@ -118,6 +120,11 @@ receiver::receiver(const std::string input_device,
     audio_gain0 = gr::blocks::multiply_const_ff::make(0);
     audio_gain1 = gr::blocks::multiply_const_ff::make(0);
     set_af_gain(DEFAULT_AUDIO_GAIN);
+
+    // same level as WAV recordings
+    tap_filter = gr::filter::fir_filter_fff::make(AUDIO_TAP_DECIM,
+        gr::filter::firdes::low_pass(WAV_FILE_GAIN, d_audio_rate, 7000.0, 1500.0));
+    audio_tap = make_audio_tap_f((int)d_audio_rate / AUDIO_TAP_DECIM);
 
 #ifdef WITH_PULSEAUDIO
     audio_snk = make_pa_sink(audio_device, d_audio_rate, "GQRX", "Audio output");
@@ -1143,6 +1150,8 @@ void receiver::connect_all(rx_chain type)
         tb->connect(rx, 1, audio_gain1, 0);
         tb->connect(audio_gain0, 0, audio_snk, 0);
         tb->connect(audio_gain1, 0, audio_snk, 1);
+        tb->connect(rx, 0, tap_filter, 0);
+        tb->connect(tap_filter, 0, audio_tap, 0);
     }
     else
     {

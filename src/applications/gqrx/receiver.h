@@ -27,10 +27,12 @@
 #include <gnuradio/blocks/multiply_const.h>
 #include <gnuradio/blocks/null_sink.h>
 #include <gnuradio/blocks/wavfile_sink.h>
+#include <gnuradio/filter/fir_filter_blk.h>
 #include <gnuradio/top_block.h>
 #include <osmosdr/source.h>
 #include <string>
 
+#include "dsp/audio_tap_f.h"
 #include "dsp/correct_iq_cc.h"
 #include "dsp/downconverter.h"
 #include "dsp/filter/fir_decim.h"
@@ -194,6 +196,9 @@ public:
 
     bool       is_recording_audio(void) const { return d_recording_wav; }
 
+    /* Audio for the stream server: 16 kHz mono, before volume and mute */
+    audio_tap_f_sptr get_audio_tap(void) const { return audio_tap; }
+
     /* utility functions */
     static std::string escape_filename(std::string filename);
 
@@ -238,6 +243,9 @@ private:
     gr::blocks::multiply_const_ff::sptr audio_gain1; /*!< Audio gain block. */
     gr::blocks::multiply_const_ff::sptr wav_gain0; /*!< WAV file gain block. */
     gr::blocks::multiply_const_ff::sptr wav_gain1; /*!< WAV file gain block. */
+
+    gr::filter::fir_filter_fff::sptr    tap_filter; /*!< Decimator and gain for audio_tap. */
+    audio_tap_f_sptr                    audio_tap;  /*!< Source for the audio stream server. */
 
     gr::blocks::file_sink::sptr         iq_sink;     /*!< I/Q file sink. */
 

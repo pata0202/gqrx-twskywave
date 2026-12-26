@@ -55,6 +55,7 @@ RemoteControl::RemoteControl(QObject *parent) :
     nb_threshold[1] = 2.5f;
     nr_status = false;
     nr_level = 10.0f;
+    stream_status = false;
 
     rc_port = DEFAULT_RC_PORT;
     rc_allowed_hosts.append(DEFAULT_RC_ALLOWED_HOSTS);
@@ -389,6 +390,12 @@ void RemoteControl::setNrStatus(bool enabled)
 void RemoteControl::setNrLevel(float level_db)
 {
     nr_level = level_db;
+}
+
+/*! \brief Set audio stream server status. */
+void RemoteControl::setStreamStatus(bool enabled)
+{
+    stream_status = enabled;
 }
 
 /*! \brief Map "NB1"/"NB2" to 1/2, anything else to 0. */
@@ -803,11 +810,13 @@ QString RemoteControl::cmd_get_func(QStringList cmdlist)
     QString func = cmdlist.value(1, "");
 
     if (func == "?")
-        answer = QString("RECORD IQRECORD DSP MUTE NB1 NB2 NR\n");
+        answer = QString("RECORD IQRECORD DSP MUTE NB1 NB2 NR STREAM\n");
     else if (int nbid = nbIdFromName(func))
         answer = QString("%1\n").arg(nb_status[nbid - 1] ? '1' : '0');
     else if (func.compare("NR", Qt::CaseInsensitive) == 0)
         answer = QString("%1\n").arg(nr_status ? '1' : '0');
+    else if (func.compare("STREAM", Qt::CaseInsensitive) == 0)
+        answer = QString("%1\n").arg(stream_status ? '1' : '0');
     else if (func.compare("RECORD", Qt::CaseInsensitive) == 0)
         answer = QString("%1\n").arg(audio_recorder_status);
     else if (func.compare("IQRECORD", Qt::CaseInsensitive) == 0)
@@ -832,13 +841,19 @@ QString RemoteControl::cmd_set_func(QStringList cmdlist)
 
     if (func == "?")
     {
-        answer = QString("RECORD IQRECORD DSP MUTE NB1 NB2 NR\n");
+        answer = QString("RECORD IQRECORD DSP MUTE NB1 NB2 NR STREAM\n");
     }
     else if ((func.compare("NR", Qt::CaseInsensitive) == 0) && ok)
     {
         nr_status = (status != 0);
         emit newNrStatus(nr_status);
         answer = QString("RPRT 0\n");
+    }
+    else if ((func.compare("STREAM", Qt::CaseInsensitive) == 0) && ok)
+    {
+        // The receiving side calls setStreamStatus() with the result
+        emit newStreamStatus(status != 0);
+        answer = QString("RPRT %1\n").arg(stream_status == (status != 0) ? 0 : 1);
     }
     else if (nbIdFromName(func) && ok)
     {
