@@ -361,6 +361,14 @@ bool HeadlessController::loadConfig(const QString &cfgfile)
     rx->set_af_gain(d_audio_gain);
     remote->setAudioGain(d_audio_gain);
 
+    // UDP audio output, e.g. for speech recognition
+    if (m_settings->value("audio/udp_on", false).toBool())
+    {
+        QString udp_host = m_settings->value("audio/udp_host", "127.0.0.1").toString();
+        int_val = m_settings->value("audio/udp_port", 7355).toInt(&conv_ok);
+        rx->start_udp_audio(udp_host.toStdString(), conv_ok ? int_val : 7355);
+    }
+
     remote->setBandwidth((qint64)actual_rate);
     remote->readSettings(m_settings);
 
@@ -603,6 +611,7 @@ void HeadlessController::onNewAudioMuted(bool muted)
         rx->set_af_gain(-std::numeric_limits<float>::infinity());
     else
         rx->set_af_gain(d_audio_gain);
+    rx->set_udp_audio_muted(muted);
 
     // RemoteControl::newAudioMuted() only broadcasts the request; it relies
     // on the receiving side to call back setAudioMuted() once applied so
