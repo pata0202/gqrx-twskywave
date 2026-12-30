@@ -27,7 +27,7 @@
 #define GQRX_APP_NAME   "gqrx"
 
 /* Shown to people, to tell this fork apart from the original Gqrx */
-#define GQRX_DISPLAY_NAME "Gqrx 空中電波版"
+#define GQRX_DISPLAY_NAME "GQRX(空電版)"
 /* Sent to other programs: keeps the original "Gqrx <version>" prefix, ASCII only */
 #define GQRX_IDENT "Gqrx " VERSION " (TWSkywave)"
 
