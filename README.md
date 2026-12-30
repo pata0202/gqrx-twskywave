@@ -1,5 +1,5 @@
-gqrx-twskywave
-==============
+Gqrx 空中電波版（gqrx-twskywave）
+=================================
 
 沒有圖形介面、透過網路指令控制的 SDR（軟體定義無線電）接收機，主要用來收聽
 118–135 MHz 的 ATC 航空無線電。
@@ -69,7 +69,7 @@ cmake ..
 make -j$(nproc)
 ```
 
-執行檔在 `build/src/gqrx`。`ctest` 會跑降噪與 UDP 音訊輸出的自我檢查。
+執行檔在 `build/src/gqrx-twskywave`。`ctest` 會跑降噪與 UDP 音訊輸出的自我檢查。
 
 建議先執行一次 `volk_profile`，它會針對你的 CPU 啟用最佳化，效能通常會明顯提升。
 
@@ -79,6 +79,9 @@ Linux 的音訊後端預設是 PulseAudio，可以用 `-DLINUX_AUDIO_BACKEND=Por
 
 設定檔
 ------
+
+設定檔的位置和原版 Gqrx 相同，可以沿用原本的設定。原版會改寫自己的設定檔，兩個程式裝在
+同一台電腦時，建議用 `-c` 給本程式另一個設定檔。
 
 預設讀取 `~/.config/gqrx/default.conf`（有設 `XDG_CONFIG_HOME` 時改讀
 `$XDG_CONFIG_HOME/gqrx/`）。格式是 ini。下面是收聽 ATC 的範例：
@@ -140,10 +143,10 @@ allowed_hosts=127.0.0.1
 ----
 
 ```bash
-./src/gqrx                 # 使用 default.conf
-./src/gqrx -c atc.conf     # 指定設定檔（相對路徑會到設定資料夾找）
-./src/gqrx -l              # 列出現有的設定檔
-./src/gqrx -r              # 刪除設定檔
+./src/gqrx-twskywave                 # 使用 default.conf
+./src/gqrx-twskywave -c atc.conf     # 指定設定檔（相對路徑會到設定資料夾找）
+./src/gqrx-twskywave -l              # 列出現有的設定檔
+./src/gqrx-twskywave -r              # 刪除設定檔
 ```
 
 按 Ctrl+C 結束。
@@ -231,7 +234,7 @@ UDP 音訊輸出
 用 `QT_LOGGING_RULES` 開啟除錯訊息：
 
 ```bash
-QT_LOGGING_RULES="*.debug=true;qt.*.debug=false" ./src/gqrx
+QT_LOGGING_RULES="*.debug=true;qt.*.debug=false" ./src/gqrx-twskywave
 ```
 
 
