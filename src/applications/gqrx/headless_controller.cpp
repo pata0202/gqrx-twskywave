@@ -679,7 +679,7 @@ void HeadlessController::onStartIqRecorder()
 #endif
                 {"core:sample_rate", (qint64)(sr / dec)},
                 {"core:version", "1.0.0"},
-                {"core:recorder", "Gqrx " VERSION},
+                {"core:recorder", GQRX_IDENT},
                 {"core:hw", QString("OsmoSDR: ") + m_settings->value("input/device", "").toString()},
             }}, {"captures", QJsonArray{
                 QJsonObject{

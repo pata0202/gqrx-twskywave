@@ -26,6 +26,11 @@
 #define GQRX_ORG_DOMAIN "gqrx.dk"
 #define GQRX_APP_NAME   "gqrx"
 
+/* Shown to people, to tell this fork apart from the original Gqrx */
+#define GQRX_DISPLAY_NAME "GQRX(空電版)"
+/* Sent to other programs: keeps the original "Gqrx <version>" prefix, ASCII only */
+#define GQRX_IDENT "Gqrx " VERSION " (TWSkywave)"
+
 #define GQRX_CONFIG_VERSION 2
 //#define GQRX_VERSION_MAJOR  2
 //#define GQRX_VERSION_MINOR  0

@@ -66,7 +66,7 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
-        "Gqrx software defined radio receiver " VERSION " (headless)");
+        GQRX_DISPLAY_NAME " " VERSION ": headless SDR receiver for ATC, forked from Gqrx");
     parser.addHelpOption();
     parser.addOptions({
         {{"l", "list"}, "List existing configurations"},
@@ -99,7 +99,7 @@ int main(int argc, char *argv[])
     ss.format = PA_SAMPLE_FLOAT32LE;
     ss.rate = 48000;
     ss.channels = 2;
-    test_sink = pa_simple_new(NULL, "Gqrx Test", PA_STREAM_PLAYBACK, NULL,
+    test_sink = pa_simple_new(NULL, GQRX_DISPLAY_NAME, PA_STREAM_PLAYBACK, NULL,
                               "Test stream", &ss, NULL, NULL, &pulse_error);
     if (!test_sink)
     {
@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 
         if (controller.loadConfig(cfg_file))
         {
-            std::cout << "gqrx headless running. Press Ctrl+C to stop." << std::endl;
+            std::cout << GQRX_DISPLAY_NAME " " VERSION " running. Press Ctrl+C to stop." << std::endl;
             return_code = QCoreApplication::exec();
         }
         else
@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
     }
     catch (std::exception &x)
     {
-        std::cerr << "gqrx exited with an exception: " << x.what() << std::endl;
+        std::cerr << GQRX_DISPLAY_NAME " exited with an exception: " << x.what() << std::endl;
         return_code = 1;
     }
 

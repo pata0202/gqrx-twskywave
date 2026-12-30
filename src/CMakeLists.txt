@@ -26,6 +26,8 @@ get_property(${PROJECT_NAME}_SOURCE GLOBAL PROPERTY SRCS_LIST)
 ###############################################################################
 # Build the program
 add_executable(${PROJECT_NAME} ${${PROJECT_NAME}_SOURCE})
+# Named differently so it can be installed next to the original gqrx
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME gqrx-twskywave)
 if(Qt6_FOUND)
     set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 17)
 else()

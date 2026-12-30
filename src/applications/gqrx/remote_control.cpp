@@ -25,6 +25,7 @@
 #include <iostream>
 #include <QString>
 #include <QStringList>
+#include "gqrx.h"
 #include "remote_control.h"
 #include "rx_mode.h"
 
@@ -942,7 +943,7 @@ QString RemoteControl::cmd_set_split_vfo()
 /* Get info */
 QString RemoteControl::cmd_get_info() const
 {
-    return QString("Gqrx %1\n").arg(VERSION);
+    return QString(GQRX_IDENT "\n");
 };
 
 /* Gpredict / Gqrx specific command: AOS - satellite AOS event */

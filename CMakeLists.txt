@@ -19,7 +19,12 @@ else()
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         OUTPUT_VARIABLE VERSION
         OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
     )
+    # This repository has no tags, so git describe normally finds nothing
+    if(NOT VERSION)
+        set(VERSION "${${PROJECT_NAME}_MAJOR}.${${PROJECT_NAME}_MINOR}.${${PROJECT_NAME}_PATCH}")
+    endif()
 endif()
 add_definitions(-DVERSION="${VERSION}")
 file(WRITE ${CMAKE_BINARY_DIR}/version.txt ${VERSION})
